@@ -9,6 +9,5 @@ export function generateToken(user) {
     name: user.name,
   }
 
-  // 7 días de validez
   return jwt.sign(payload, SECRET, { expiresIn: "7d" })
 }

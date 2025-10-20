@@ -7,7 +7,9 @@ import jwt from 'jsonwebtoken'
 export const createUserService = async (userData) => {
     const userExists = await User.findOne({ email: userData.email });
     if (userExists) {
-        throw new Error("User with this email aready exists")
+        const error =new Error("User with this email already exists")
+        error.status = 400;
+        throw error
     }
     const newUser = new User(userData);
     await newUser.save()
@@ -19,7 +21,7 @@ export const getUsersService = async () => {
     const users = await User.find()
     if (users.length === 0) {
         const error = new Error("There are no users")
-        error.statusCode = 204
+        error.statusCode = 404
         throw error
     }
 
@@ -38,6 +40,11 @@ export const updateUserService = async (userId, updateData) => {
         updateData.password = bcrypt.hashSync(updateData.password, 10);
     }
     const updatedUser = await User.findByIdAndUpdate({ _id: userId }, updateData, { new: true });
+    if (!updatedUser) {
+        const error = new Error("Failed to update user")
+        error.statusCode = 500
+        throw error
+    }
     return updatedUser;
 }
 

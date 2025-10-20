@@ -1,83 +1,68 @@
 import Product, { statusEnum } from "../models/productModel.js";
 
+// Crear un producto
 export const createProductService = async (productData) => {
-    // Las validaciones las maneja mongoose en el modelo
-   const newProduct = new Product(productData)
-   const savedProduct = await newProduct.save()
-   return savedProduct 
-}
+    if (!productData.name || !productData.price) {
+        const error = new Error("Name and price are required");
+        error.statusCode = 400;
+        throw error;
+    }
 
+    const newProduct = new Product(productData);
+    await newProduct.save();
+
+    return { message: "Product created successfully" };
+};
+
+// Obtener todos los productos
 export const getProductsService = async () => {
-    // En los productos tenemos categoria que es un esquema aparte
-    // Necesitamos populate para traer los datos de category
-   const products = await Product.find().populate("category")
-    if(products.length === 0){
-        const error = new Error(" There are no products ")
-        error.statusCode = 204
-        throw error
-    }
-    return products
-}
-
-// Buscador por campo parcial
-export const findProductByNameService = async (name) => {
-    // El modelo ya maneja trim y lowercase automaticamente
-    // Regex hace busqueda parcial y la options i no es sensible a mayusculas y minusculas
-    const productExist = await Product.find({
-        name: { $regex: name, $options: 'i' }
-    })
-    
-    if(!productExist){
-        const error = new Error( `Product ${name} doesn't exist` )
-        error.statusCode = 400;
+    const products = await Product.find();
+    if (!products || products.length === 0) {
+        const error = new Error("No products found");
+        error.statusCode = 404;
         throw error;
     }
-    return { productExist }
-}
+    return products;
+};
 
-export const findProductByIdService = async (productId) => {
-    // El modelo ya maneja trim y lowercase automaticamente
-    const productExist = await Product.findOne({_id: productId})
-
-    if(!productExist){
-        const error = new Error( `Product ${productId} doesn't exist` )
-        error.statusCode = 400;
+// Obtener producto por id
+export const getProductByIdService = async (productId) => {
+    const product = await Product.findById(productId);
+    if (!product) {
+        const error = new Error("Product not found");
+        error.statusCode = 404;
         throw error;
     }
-    return { productExist }
-}
+    return product;
+};
 
+// Actualizar producto
 export const updateProductService = async (productId, updateData) => {
-    const productExist = await Product.findOne({ _id: productId })
-
-    if(!productExist){
-       const error = new Error("The product you're trying to update does not exist")
-        error.statusCode = 400;
+    const product = await Product.findById(productId);
+    if (!product) {
+        const error = new Error("Product not found");
+        error.statusCode = 404;
         throw error;
     }
 
-    const updatedProduct = await Product.findByIdAndUpdate(
-        { _id: productId },
+const updatedProduct = await Product.findByIdAndUpdate(
+        productId,
         updateData,
         { new: true }
-    )
+    );
 
-    return updatedProduct
-}
+    return updatedProduct;
+};
 
+// Borrar producto
 export const deleteProductService = async (productId) => {
-    const productExist = await Product.findOne({ _id: productId })
-
-    if(!productExist){
-       const error = new Error("The product you're trying to update does not exist")
-        error.statusCode = 400;
+    const product = await Product.findById(productId);
+    if (!product) {
+        const error = new Error("Product not found");
+        error.statusCode = 404;
         throw error;
     }
 
-    const deletedProduct = await Product.findByIdAndDelete(productId)
-        return { message: "product deleted succesfully", deletedProduct }
-}
-
-export const getStatusService = async () => {
-    return statusEnum;
-}
+    await Product.findByIdAndDelete(productId);
+    return { message: "Product deleted successfully" };
+};

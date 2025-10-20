@@ -6,18 +6,15 @@ export async function register(req, res) {
     try {
         const { name, lastName, email, age, password } = req.body
 
-        // Validamos campos básicos
         if (!name || !lastName || !email || !age || !password) {
             return res.status(400).json({ message: "Faltan campos obligatorios" })
         }
 
-        // Verificamos si ya existe el email
         const userExists = await userModel.findOne({ email })
         if (userExists) {
             return res.status(400).json({ message: "El usuario ya existe" })
         }
 
-        // Creamos y guardamos
         const newUser = new userModel({ name, lastName, email, age, password })
         await newUser.save()
 

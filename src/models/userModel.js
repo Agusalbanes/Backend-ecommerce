@@ -2,7 +2,6 @@ import mongoose from 'mongoose'
 import { isGoodPassword } from '../utils/validators.js'
 import bcrypt from 'bcrypt'
 
-// Creamos el esquema de usuario
 const userSchema = new mongoose.Schema({
     name: {
         type: String,
@@ -52,7 +51,6 @@ const userSchema = new mongoose.Schema({
         }
     },
 
-    // 👇 Nuevo campo para roles de usuario
     role: {
         type: String,
         enum: ["user", "admin"], 
@@ -63,7 +61,7 @@ const userSchema = new mongoose.Schema({
     timestamps: true
 })
 
-// Encriptamos la password antes de guardar
+// Encriptamos
 userSchema.pre("save", function (next) {
     if (this.isModified("password")) { 
         this.password = bcrypt.hashSync(this.password, 10)

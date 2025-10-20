@@ -11,7 +11,7 @@ import { authRequired } from "../middlewares/authMiddlewere.js"
 
 const router = express.Router()
 
-router.use(authRequired) // Todas las rutas requieren login
+router.use(authRequired) 
 
 router.get("/", getCart)
 router.post("/add", addToCart)

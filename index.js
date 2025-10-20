@@ -9,25 +9,19 @@ import { productRoute } from './src/routes/productRoute.js'
 import cors from 'cors'
 import authRoutes from "./src/routes/authRoute.js"
 import cartRoute from "./src/routes/cartRoute.js"
+import { errorHandler } from "./src/middlewares/errorMiddleware.js"
 
-// Instancia del servidor de express
 const app = express()
 
-// Cors sirve para que el backend pueda recibir solicitudes del frontend
 app.use(cors({
-    // Permitimos todas las conexiones de cualquier ip:puerto
     origin: "*",
-    // Decidimos cuales metodos son permitidos
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH"]
 }))
 
 // Conexion a la base de datos
 connectDB()
 
-//Con app.use aplicamos metodos de dependencias en nuestro servidor
 
-// Middlewares -> Software del medio - Entre dos sistemas
-// Parsear a json las solicitudes
 app.use(bodyParser.json())
 
 // Parsear el cuerpo de la solicitud para que pueda ser leida
@@ -36,19 +30,19 @@ app.use(bodyParser.urlencoded({extended: true}))
 // Generamos el uso de la sesion
 app.use(
     session({
-        secret: SECRET, // Dato unico de nuestro sistema
-        resave: false, // Evita que la sesion se vuelva a guardar si no hay datos
-        saveUninitialized: false, // Evita que se guarde una sesion no inicializada
+        secret: SECRET, 
+        resave: false, 
+        saveUninitialized: false, 
     })
 )
 
-//Rutas base - Agrupa las rutas de un recurso
+//Rutas base 
 app.use("/api/user", userRoute)
 app.use("/api/category", categoryRoute)
 app.use("/api/product", productRoute)
 app.use("/api/auth", authRoutes)
 app.use("/api/cart", cartRoute)
-
+app.use(errorHandler)
 // Crear la escucha del servidor, para hacerlo correr
 app.listen(PORT, () => {
     console.log(`Server running at ${PORT}`)

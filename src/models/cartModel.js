@@ -24,10 +24,9 @@ const cartSchema = new mongoose.Schema({
 cartSchema.virtual("totalPrice").get(function () {
     if (!this.items) return 0
     return this.items.reduce((total, item) => {
-        if (item.product?.priceWithProfitRate){
-        return total + item.product.priceWithProfitRate * item.quantity
-    }
-    return total
+        const price = item.product?.priceWithProfitRate || 0
+        return total + price * item.quantity
+    
 }, 0)
 })
 //Método para agregar o actualizar cantidad de un producto
@@ -36,7 +35,7 @@ cartSchema.methods.addItem = async function (productId, quantity = 1) {
     if (itemIndex > -1){
         this.items[itemIndex].quantity += quantity
     } else {
-        TransitionEvent.items.push({ product: productId, quantity})
+        this.items.push({ product: productId, quantity})
     }
     await this.save()
     return this
